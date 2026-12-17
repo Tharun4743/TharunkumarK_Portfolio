@@ -133,7 +133,7 @@ flowchart LR
 
 ## License
 
-Copyright (c) 2024–2026 **Tharunkumar K**. All Rights Reserved.  
+Copyright (c) **Tharunkumar K**. All Rights Reserved.  
 Licensed under the Proprietary and Strictly Restricted Software License. See [LICENSE.md](LICENSE.md) for full terms and conditions.
 
 <!--
