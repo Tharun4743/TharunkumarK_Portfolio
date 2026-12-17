@@ -8,6 +8,7 @@ import goatCodeEditorImg from './assets/goat.png';
 import campusConnectImg from './assets/campus-connect.jpeg';
 import worksuiteLogo from './assets/worksuite-logo.png';
 import findoraAiImg from './assets/findora-ai.jpg';
+import tharunPilotLogo from './assets/tharunpilot-logo.svg';
 
 export const PERSONAL_INFO = {
   name: 'Tharunkumar K',
@@ -558,6 +559,52 @@ export const PROJECTS: Project[] = [
       'Deployed in production at Neura Global, cutting administrative manual auditing by 80%, eliminating interview scheduling conflicts, and managing 500+ student profiles with zero candidate collision.',
     keyLearnings:
       'Mastered enterprise WebSocket state management, cloud document vault security, OAuth 2.0 COOP header isolation, and automated candidate eligibility pipelines.'
+  },
+  {
+    title: 'TharunPilot — AI Coding Agent Extension',
+    description:
+      'AI coding agent extension for VS Code & Antigravity IDE with a streaming chat and tool-calling pipeline, @ context providers, ghost-text autocomplete, inline diff editing, and MCP integration. Published on Open VSX with 596+ downloads in the first 24 hours.',
+    longDescription:
+      'TharunPilot is a full-featured AI coding agent extension for VS Code and the Antigravity IDE, built and published on the Open VSX registry (publisher: Tharun4743.tharun), achieving 596+ downloads within 24 hours of launch across VS Code-compatible IDEs.\n\nIt delivers a production-grade agentic developer experience: a streaming chat and tool-calling pipeline (agent.ts, orchestrator.ts, terminalManager.ts) with collapsible live execution timelines, syntax-highlighted code blocks, and one-click Copy/Insert/Diff actions.\n\nThe extension features round-robin API key load balancing (parseKeys + SecretStorage) supporting comma/newline-separated keys with automatic secret redaction (security.ts), a rich @ context system (@file, @folder, @git, @terminal, @output, @web), semantic code search and indexing (indexer.ts), and multimodal image/screenshot attachments via Ctrl+V paste and drag-and-drop.\n\nEditor intelligence includes inline ghost-text autocomplete (autocomplete.ts), Ctrl+I inline diff editing (inlineEdit.ts), Ctrl+L code explanation, automated test-and-fix loops (testRunner.ts), Conventional Commit generation (gitAssistant.ts), and native vscode.diff Accept/Reject/Undo checkpoints. It also implements auto-discovery and persistence of SKILL.md skills (skillsLoader.ts) and Model Context Protocol (MCP) client support (mcpClient.ts).',
+    date: '2026',
+    link: 'https://open-vsx.org/extension/Tharun4743/tharun',
+    githubLink: 'https://github.com/Tharun4743/TharunPilot',
+    tags: [
+      'TypeScript',
+      'VS Code Extension API',
+      'Webview UI',
+      'OpenAI-Compatible APIs',
+      'NVIDIA NIM',
+      'Node.js',
+      'MCP (Model Context Protocol)',
+      'SecretStorage'
+    ],
+    category: 'ai',
+    status: 'Published on Open VSX (596+ Downloads)',
+    image: tharunPilotLogo,
+    realWorldImplementation:
+      'Built and published an AI coding agent extension on the Open VSX registry, achieving 596+ downloads within 24 hours of launch across VS Code-compatible IDEs including VS Code and the Antigravity IDE.',
+    problem:
+      'Developers juggling multiple IDEs lack a unified, secure, and extensible AI coding agent with deep editor context, live tool execution, and provider-agnostic model support — most assistants are locked to a single vendor or lack agentic tool-calling.',
+    solution:
+      'TharunPilot delivers a complete agentic coding workflow inside VS Code & Antigravity: streaming chat with live tool execution timelines, @ context providers for files/folders/git/terminal/web, semantic code indexing, multimodal attachments, ghost-text autocomplete, inline diff editing, automated test-and-fix, and MCP + SKILL.md extensibility — all with round-robin API key load balancing and automatic secret redaction.',
+    features: [
+      'Streaming Agent & Tool Execution: Streaming chat and tool-calling pipeline (agent.ts, orchestrator.ts, terminalManager.ts) with collapsible live execution timelines, syntax-highlighted code blocks, and one-click Copy/Insert/Diff actions',
+      'Multi-Key Load Balancing & Security: Round-robin API key load balancing (parseKeys + SecretStorage) supporting comma/newline-separated keys with automatic secret redaction (security.ts)',
+      'Context & Multimodal Engine: @ context providers (@file, @folder, @git, @terminal, @output, @web in contextProviders.ts), semantic code search/indexing (indexer.ts), and multimodal image/screenshot attachments (Ctrl+V paste & drag-and-drop)',
+      'Editor Intelligence & Review Workflow: Inline ghost-text autocomplete (autocomplete.ts), Ctrl+I inline diff editing (inlineEdit.ts), Ctrl+L code explanation, automated test-and-fix (testRunner.ts), Conventional Commit generation (gitAssistant.ts), and native vscode.diff Accept/Reject/Undo checkpoints',
+      'Dynamic SKILL.md & MCP Integration: Auto-discovery and persistence of SKILL.md skills (skillsLoader.ts) and Model Context Protocol client support (mcpClient.ts)',
+      'Provider-Agnostic Models: Works with any OpenAI-compatible endpoint including NVIDIA NIM APIs'
+    ],
+    challenges:
+      '1. Streaming Tool-Call Orchestration: Coordinating streaming LLM responses with live terminal execution and file mutations required a stateful orchestrator (orchestrator.ts) that safely interleaves tool calls, terminal output capture, and webview timeline rendering without race conditions.\n\n2. Secure Multi-Key Management: Supporting comma/newline-separated API key pools with round-robin rotation while guaranteeing secrets never leak into logs or webviews — solved with SecretStorage-backed storage and regex-based automatic redaction (security.ts).\n\n3. Native Diff Review UX: Bridging AI-generated edits with VS Code\'s native review model via vscode.diff providers with Accept/Reject/Undo checkpoints, so users stay in their native editing flow.',
+    architecture:
+      'TypeScript extension host with a Webview UI chat frontend, orchestrated by agent.ts / orchestrator.ts with terminalManager.ts for live tool execution. Context is assembled from contextProviders.ts (@file, @folder, @git, @terminal, @output, @web) and a semantic indexer (indexer.ts). Models connect through OpenAI-compatible endpoints (NVIDIA NIM) with round-robin key rotation via SecretStorage, extended by MCP client support (mcpClient.ts) and SKILL.md skill discovery (skillsLoader.ts).',
+    myRole: 'Extension Architect & Solo Developer',
+    impact:
+      'Published on the Open VSX registry and achieved 596+ downloads within 24 hours of launch across VS Code-compatible IDEs, bringing a full agentic coding workflow (autocomplete, inline edit, test-and-fix, git assistant, MCP) to the VS Code & Antigravity ecosystem.',
+    keyLearnings:
+      'Mastered the VS Code Extension API surface (webview messaging, InlineCompletion providers, diff providers, SecretStorage), streaming LLM tool-call orchestration, Model Context Protocol client design, and secure multi-provider key management.'
   }
 ];
 

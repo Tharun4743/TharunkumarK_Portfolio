@@ -11,7 +11,7 @@
       }
       html {
         scroll-behavior: smooth;
-        text-rendering: optimizeLegibility;
+        
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
       }
@@ -20,9 +20,9 @@
         background-color: #ffffff;
       }
       .glass-effect {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+        background: rgba(255, 255, 255, 0.97);
+        /* backdrop-filter removed: forces expensive per-frame GPU re-rasterization */
+
         border: 1px solid rgba(226, 232, 240, 0.5);
       }
       .gradient-text {
@@ -48,6 +48,21 @@
       }
       section {
         scroll-margin-top: 100px;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 900px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .animate-marquee,
+        .animate-blob-1,
+        .animate-blob-2,
+        .animate-float-avatar,
+        .animate-ping,
+        .animate-bounce {
+          animation: none !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
       }
       ::selection {
         background: var(--theme-bg-soft);

@@ -1,6 +1,6 @@
 
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Github,
   Linkedin,
@@ -51,8 +51,12 @@ import {
   ACHIEVEMENTS
 } from './constants';
 import { Project, RoleItem, LeadershipItem, EducationItem } from './type';
-import VsbShowcase from './VsbShowcase';
-import { AIChatbot } from './components/AIChatbot';
+// Code-split heavy secondary views: only downloaded when actually needed,
+// keeping the initial bundle small and first paint fast.
+const VsbShowcase = lazy(() => import('./VsbShowcase'));
+const AIChatbot = lazy(() =>
+  import('./components/AIChatbot').then((m) => ({ default: m.AIChatbot }))
+);
 import { GITHUB_STATS } from './contributionData';
 import infosysSpringboardImg from './assets/infosys-springboard.png';
 import tcsIonImg from './assets/tcs-ion.png';
@@ -165,7 +169,7 @@ const Nav: React.FC<NavProps> = ({ onOpenPalette }) => {
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled ? 'bg-white/95 backdrop-blur-md py-4 shadow-sm border-b border-slate-100' : 'bg-transparent py-6'}`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled ? 'bg-white py-4 shadow-sm border-b border-slate-100' : 'bg-transparent py-6'}`}
     >
       <div className="container mx-auto px-6 flex justify-between items-center">
         <a
@@ -456,7 +460,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onSele
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+          className="absolute inset-0 bg-slate-900/80"
         />
 
         {/* Modal body */}
@@ -643,8 +647,8 @@ const AchievementsTimeline: React.FC = () => {
         >
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-500/[0.08] via-amber-500/[0.02] to-amber-500/[0.05] border-2 border-amber-400/80 p-6 sm:p-8 shadow-xl shadow-amber-500/10">
             {/* Shimmer background decoration */}
-            <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gradient-to-br from-amber-400/20 via-amber-300/10 to-transparent blur-3xl pointer-events-none" />
-            <div className="absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-gradient-to-tr from-theme/15 to-transparent blur-3xl pointer-events-none" />
+            <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gradient-to-br from-amber-400/20 via-amber-300/10 to-transparent pointer-events-none" />
+            <div className="absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-gradient-to-tr from-theme/15 to-transparent pointer-events-none" />
 
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="flex-1">
@@ -717,7 +721,6 @@ const AchievementsTimeline: React.FC = () => {
           {filteredAchievements.map((item, idx) => (
             <motion.div
               key={item.title}
-              layout
               initial={{ opacity: 0, y: 20, scale: 0.96 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -762,19 +765,19 @@ const AchievementsTimeline: React.FC = () => {
                       </span>
                     )}
                     {item.prize && (
-                      <motion.span whileHover={{ scale: 1.04 }} className="px-2 py-0.5 bg-amber-50 text-amber-700 font-bold rounded-lg text-[10px] border border-amber-200 shadow-sm flex items-center gap-1">
+                      <span className="px-2 py-0.5 bg-amber-50 text-amber-700 font-bold rounded-lg text-[10px] border border-amber-200 shadow-sm flex items-center gap-1">
                         <Gift size={11} className="text-amber-600" /> {item.prize}
-                      </motion.span>
+                      </span>
                     )}
                     {item.score && (
-                      <motion.span whileHover={{ scale: 1.04 }} className="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded-lg text-[10px] border border-emerald-200 shadow-sm flex items-center gap-1">
+                      <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded-lg text-[10px] border border-emerald-200 shadow-sm flex items-center gap-1">
                         <Star size={11} className="text-emerald-600" /> {item.score}
-                      </motion.span>
+                      </span>
                     )}
                     {item.type && (
-                      <motion.span whileHover={{ scale: 1.04 }} className="px-2.5 py-0.5 bg-theme-soft text-theme font-bold rounded-lg text-[10px] border border-theme/20 shadow-sm">
+                      <span className="px-2.5 py-0.5 bg-theme-soft text-theme font-bold rounded-lg text-[10px] border border-theme/20 shadow-sm">
                         {item.type}
-                      </motion.span>
+                      </span>
                     )}
                   </div>
                 </div>
@@ -991,6 +994,7 @@ const App: React.FC = () => {
         <SpotlightBackground />
         <Nav onOpenPalette={() => setIsPaletteOpen(true)} />
         <main>
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
           <VsbShowcase
             isDedicatedPage={true}
             gitStats={gitStats}
@@ -1000,6 +1004,7 @@ const App: React.FC = () => {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
+          </Suspense>
         </main>
         <footer className="py-12 bg-white border-t border-slate-100 text-center">
           <p className="text-slate-400 font-bold text-xs tracking-widest uppercase">
@@ -1011,7 +1016,9 @@ const App: React.FC = () => {
           onClose={() => setIsPaletteOpen(false)}
           onSelectTheme={(idx) => setActiveThemeIndex(idx)}
         />
+        <Suspense fallback={null}>
         <AIChatbot gitStats={gitStats} />
+      </Suspense>
       </div>
     );
   }
@@ -1022,12 +1029,12 @@ const App: React.FC = () => {
       {/* Background Blobs (GPU Accelerated) */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-20 opacity-30">
         <div
-          className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full blur-[100px] animate-blob-1"
-          style={{ backgroundColor: 'var(--theme-glow)' }}
+          className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full animate-blob-1"
+          style={{ background: 'radial-gradient(circle, var(--theme-glow) 0%, transparent 70%)' }}
         />
         <div
-          className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full blur-[100px] animate-blob-2"
-          style={{ backgroundColor: 'var(--theme-glow)' }}
+          className="absolute -bottom-40 -right-40 w-[600px] h-[600px] rounded-full animate-blob-2"
+          style={{ background: 'radial-gradient(circle, var(--theme-glow) 0%, transparent 70%)' }}
         />
       </div>
 
@@ -1039,8 +1046,8 @@ const App: React.FC = () => {
       {/* Hero Section */}
       <section id="hero" className="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
         <div
-          className="absolute -top-20 -right-20 w-96 h-96 blur-[100px] rounded-full -z-10 opacity-30 animate-blob-1"
-          style={{ backgroundColor: 'var(--theme-glow)' }}
+          className="absolute -top-20 -right-20 w-96 h-96 rounded-full -z-10 opacity-30 animate-blob-1"
+          style={{ background: 'radial-gradient(circle, var(--theme-glow) 0%, transparent 70%)' }}
         />
 
         <div className="container mx-auto px-6">
@@ -1128,7 +1135,7 @@ const App: React.FC = () => {
             >
               <div className="relative group max-w-[400px] w-full px-4 lg:px-0">
                 {/* Glow Backdrop */}
-                <div className="absolute -inset-8 bg-theme-soft rounded-[4rem] blur-[50px] -z-10 transition-colors opacity-50" style={{ backgroundColor: 'var(--theme-glow)' }}></div>
+                <div className="absolute -inset-8 rounded-[4rem] -z-10 transition-colors opacity-60" style={{ background: 'radial-gradient(circle, var(--theme-glow) 0%, transparent 70%)' }}></div>
 
                 <div
                   className="w-full aspect-[3/4] bg-slate-100 rounded-[3rem] shadow-2xl relative overflow-hidden transition-all duration-700 border-[8px] border-white ring-1 ring-slate-100 animate-float-avatar will-change-transform"
@@ -1237,23 +1244,22 @@ const App: React.FC = () => {
                 viewport={{ once: true }}
                 transition={{ type: "spring", stiffness: 260, damping: 20, delay: idx * 0.06 }}
                 whileHover={{ y: -6, scale: 1.01 }}
-                className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.33%-1rem)] will-change-transform"
+                className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.33%-1rem)]"
               >
                 <TiltCard className="p-5 sm:p-6 rounded-2xl bg-white shadow-sm border border-slate-100 hover:shadow-xl hover:border-theme transition-all group h-full relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-theme-soft/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                   <h3 className="text-theme font-black mb-3.5 uppercase tracking-wider text-xs flex items-center gap-2.5">
-                    <div className="w-2 h-2 rounded-full bg-theme animate-ping"></div>
+                    <div className="w-2 h-2 rounded-full bg-theme"></div>
                     {cat.name}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {cat.skills.map((skill: string, sIdx: number) => (
-                      <motion.span
+                      <span
                         key={sIdx}
-                        whileHover={{ scale: 1.04, color: 'var(--theme-primary)' }}
-                        className="px-2.5 py-1 bg-white rounded-lg text-xs font-semibold text-slate-700 border border-slate-200 group-hover:border-theme-soft shadow-xs"
+                        className="px-2.5 py-1 bg-white rounded-lg text-xs font-semibold text-slate-700 border border-slate-200 group-hover:border-theme-soft shadow-xs hover:scale-105 hover:text-theme transition-transform"
                       >
                         {skill}
-                      </motion.span>
+                      </span>
                     ))}
                   </div>
                 </TiltCard>
@@ -1399,7 +1405,6 @@ const App: React.FC = () => {
               {PROJECTS.filter(p => selectedCategory === 'all' || p.category === selectedCategory).map((project, idx) => (
                 <motion.div
                   key={project.title}
-                  layout
                   initial={{ opacity: 0, x: -40, scale: 0.95 }}
                   whileInView={{ opacity: 1, x: 0, scale: 1 }}
                   exit={{ opacity: 0, x: -20, scale: 0.95 }}
@@ -1452,14 +1457,14 @@ const App: React.FC = () => {
                     {(project.status || (project.realWorldImplementation && project.title === 'VSBEC IT Vault')) && (
                       <div className="flex flex-wrap justify-center gap-1 mb-2.5">
                         {project.status && (
-                          <motion.span whileHover={{ scale: 1.04 }} className="px-2 py-0.5 bg-emerald-50 text-emerald-600 font-extrabold rounded-md text-[9px] border border-emerald-100 uppercase tracking-wider shadow-xs">
+                          <span className="px-2 py-0.5 bg-emerald-50 text-emerald-600 font-extrabold rounded-md text-[9px] border border-emerald-100 uppercase tracking-wider shadow-xs">
                             {project.status}
-                          </motion.span>
+                          </span>
                         )}
                         {project.realWorldImplementation && project.title === 'VSBEC IT Vault' && (
-                          <motion.span whileHover={{ scale: 1.04 }} className="px-2 py-0.5 bg-indigo-50 text-indigo-600 font-extrabold rounded-md text-[9px] border border-indigo-100 uppercase tracking-wider shadow-xs">
+                          <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 font-extrabold rounded-md text-[9px] border border-indigo-100 uppercase tracking-wider shadow-xs">
                             Production (350+ Students)
-                          </motion.span>
+                          </span>
                         )}
                       </div>
                     )}
@@ -1467,9 +1472,9 @@ const App: React.FC = () => {
                     {/* 6. Technology Badges (Top 4 + More Pill) */}
                     <div className="mt-auto flex flex-wrap justify-center gap-1 mb-3">
                       {project.tags.slice(0, 4).map((tag: string, tIdx: number) => (
-                        <motion.span whileHover={{ scale: 1.04 }} key={tIdx} className="px-2 py-0.5 bg-slate-50 text-[10px] font-semibold text-slate-500 rounded-md border border-slate-200/80 uppercase tracking-wider group-hover:border-theme-soft group-hover:text-theme transition-colors">
+                        <span key={tIdx} className="px-2 py-0.5 bg-slate-50 text-[10px] font-semibold text-slate-500 rounded-md border border-slate-200/80 uppercase tracking-wider group-hover:border-theme-soft group-hover:text-theme transition-colors">
                           {tag}
-                        </motion.span>
+                        </span>
                       ))}
                       {project.tags.length > 4 && (
                         <span className="px-1.5 py-0.5 bg-theme-soft text-theme text-[9px] font-bold rounded-md border border-theme/20">
@@ -1845,7 +1850,7 @@ const App: React.FC = () => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setActiveProject(null)}
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-md"
+              className="fixed inset-0 bg-slate-950/80"
             />
             
             {/* Perfectly Centered Modal Card */}
@@ -2078,7 +2083,9 @@ const App: React.FC = () => {
         onClose={() => setIsPaletteOpen(false)}
         onSelectTheme={(idx) => setActiveThemeIndex(idx)}
       />
-      <AIChatbot gitStats={gitStats} />
+      <Suspense fallback={null}>
+        <AIChatbot gitStats={gitStats} />
+      </Suspense>
     </div>
   );
 };
